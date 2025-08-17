@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalHero - Your Service Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Simple animation for modal */
+        .modal-enter {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        .modal-enter-active {
+            opacity: 1;
+            transform: scale(1);
+            transition: all 0.2s ease-out;
+        }
+        .modal-leave-active {
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.2s ease-in;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- App Container -->
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+
+        <!-- Header -->
+        <header class="mb-8 md:mb-12">
+            <div class="flex flex-col md:flex-row justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold text-indigo-600">LocalHero</h1>
+                    <p class="text-gray-500 mt-1">Connect with trusted local professionals.</p>
+                </div>
+                <div class="mt-4 md:mt-0 text-center md:text-right">
+                    <p class="text-sm text-gray-500">Your User ID:</p>
+                    <p id="userId" class="text-xs bg-gray-100 text-gray-700 font-mono p-2 rounded-md break-all">Loading...</p>
+                </div>
+            </div>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Add Service -->
+            <div class="lg:col-span-1">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 sticky top-8">
+                    <h2 class="text-2xl font-semibold mb-1">Become a Hero</h2>
+                    <p class="text-gray-500 mb-6">Offer your skills to the community.</p>
+                    <form id="addServiceForm" class="space-y-4">
+                        <div>
+                            <label for="serviceName" class="block text-sm font-medium text-gray-700">Service Name</label>
+                            <input type="text" id="serviceName" name="serviceName" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="e.g., Home Tutoring (Math)">
+                        </div>
+                        <div>
+                            <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
+                            <textarea id="description" name="description" rows="3" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Briefly describe your service."></textarea>
+                        </div>
+                        <div>
+                            <label for="price" class="block text-sm font-medium text-gray-700">Price (in ₹)</label>
+                            <input type="number" id="price" name="price" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="e.g., 500">
+                        </div>
+                        <div>
+                            <label for="location" class="block text-sm font-medium text-gray-700">Location</label>
+                            <input type="text" id="location" name="location" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="e.g., Hyderabad">
+                        </div>
+                        <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200">
+                            List My Service
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column: Find Services -->
+            <div class="lg:col-span-2">
+                <h2 class="text-2xl font-semibold mb-1">Find a Hero</h2>
+                <p class="text-gray-500 mb-6">Browse services offered by local experts.</p>
+                <div id="serviceList" class="space-y-4">
+                    <!-- Loading Spinner -->
+                    <div id="loader" class="text-center py-10">
+                        <svg class="animate-spin h-8 w-8 text-indigo-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <p class="mt-2 text-gray-500">Fetching services...</p>
+                    </div>
+                    <!-- Service cards will be injected here by JavaScript -->
+                </div>
+                 <div id="noServices" class="hidden text-center py-10 bg-white rounded-xl shadow-sm border border-gray-200">
+                    <p class="text-gray-600 font-semibold">No services listed yet.</p>
+                    <p class="text-gray-500 mt-1">Be the first to offer a service!</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center p-4 hidden modal-enter">
+        <div class="bg-white rounded-xl shadow-2xl p-8 max-w-md w-full text-center transform transition-all">
+            <h3 class="text-2xl font-bold text-green-600 mb-2">Booking Confirmed!</h3>
+            <p class="text-gray-600 mb-4">You have successfully booked <strong id="modalServiceName"></strong>.</p>
+            <div class="bg-gray-100 p-4 rounded-lg text-left space-y-2">
+                <div>
+                    <span class="font-semibold">Service Cost:</span>
+                    <span id="modalServiceCost" class="float-right"></span>
+                </div>
+                <hr>
+                <div class="text-indigo-700">
+                    <span class="font-bold">Platform Commission (10%):</span>
+                    <span id="modalCommission" class="float-right font-bold"></span>
+                </div>
+            </div>
+            <p class="text-sm text-gray-500 mt-4">
+                This commission is how <strong class="text-indigo-600">you (the app owner)</strong> earn money from every transaction on your platform.
+            </p>
+            <button id="closeModal" class="mt-6 w-full bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                Awesome!
+            </button>
+        </div>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-green-500 text-white py-2 px-5 rounded-lg shadow-xl opacity-0 translate-y-10 transition-all duration-300">
+        <p>Service listed successfully!</p>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- CONFIGURATION ---
+        // These global variables are provided by the environment.
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        // --- INITIALIZATION ---
+        let auth, db, userId;
+        
+        // Enable debug logging for Firestore
+        setLogLevel('debug');
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            console.log("Firebase initialized successfully.");
+        } catch (e) {
+            console.error("Error initializing Firebase:", e);
+            alert("Could not connect to the database. Please check the console for errors.");
+            return;
+        }
+
+        // --- AUTHENTICATION ---
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                userId = user.uid;
+                document.getElementById('userId').textContent = userId;
+                console.log("User is signed in with UID:", userId);
+                // Once authenticated, fetch services
+                fetchAndDisplayServices();
+            } else {
+                console.log("User is not signed in. Attempting to sign in...");
+                try {
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                        console.log("Signed in with custom token.");
+                    } else {
+                        await signInAnonymously(auth);
+                        console.log("Signed in anonymously.");
+                    }
+                } catch (error) {
+                    console.error("Authentication failed:", error);
+                    document.getElementById('userId').textContent = 'Auth Error';
+                }
+            }
+        });
+
+        // --- DOM ELEMENTS ---
+        const addServiceForm = document.getElementById('addServiceForm');
+        const serviceList = document.getElementById('serviceList');
+        const loader = document.getElementById('loader');
+        const noServices = document.getElementById('noServices');
+        const bookingModal = document.getElementById('bookingModal');
+        const closeModal = document.getElementById('closeModal');
+        const toast = document.getElementById('toast');
+
+        // --- FIRESTORE LOGIC ---
+
+        /**
+         * Listens for real-time updates to the services collection and renders them.
+         */
+        function fetchAndDisplayServices() {
+            // Path to the public collection for services
+            const servicesCollectionPath = `/artifacts/${appId}/public/data/services`;
+            const servicesCollection = collection(db, servicesCollectionPath);
+            const q = query(servicesCollection);
+
+            onSnapshot(q, (snapshot) => {
+                loader.style.display = 'none';
+                if (snapshot.empty) {
+                    noServices.classList.remove('hidden');
+                    serviceList.innerHTML = ''; // Clear any existing cards
+                } else {
+                    noServices.classList.add('hidden');
+                    serviceList.innerHTML = ''; // Clear list before re-rendering
+                    snapshot.forEach(doc => {
+                        const service = doc.data();
+                        const serviceCard = createServiceCard(doc.id, service);
+                        serviceList.appendChild(serviceCard);
+                    });
+                }
+            }, (error) => {
+                console.error("Error fetching services: ", error);
+                loader.innerHTML = '<p class="text-red-500">Could not fetch services.</p>';
+            });
+        }
+
+        /**
+         * Handles the submission of the "Add Service" form.
+         * @param {Event} e - The form submission event.
+         */
+        async function handleServiceSubmit(e) {
+            e.preventDefault();
+            if (!userId) {
+                alert("You must be signed in to list a service.");
+                return;
+            }
+
+            const serviceName = addServiceForm.serviceName.value.trim();
+            const description = addServiceForm.description.value.trim();
+            const price = parseFloat(addServiceForm.price.value);
+            const location = addServiceForm.location.value.trim();
+
+            if (!serviceName || !description || isNaN(price) || !location) {
+                alert("Please fill out all fields correctly.");
+                return;
+            }
+            
+            try {
+                const servicesCollectionPath = `/artifacts/${appId}/public/data/services`;
+                await addDoc(collection(db, servicesCollectionPath), {
+                    serviceName,
+                    description,
+                    price,
+                    location,
+                    providerId: userId,
+                    createdAt: new Date()
+                });
+                
+                addServiceForm.reset();
+                showToast("Service listed successfully!");
+                console.log("Service added to Firestore.");
+
+            } catch (error) {
+                console.error("Error adding document: ", error);
+                alert("Failed to add service. Please try again.");
+            }
+        }
+
+        // --- UI HELPER FUNCTIONS ---
+
+        /**
+         * Creates an HTML element for a single service card.
+         * @param {string} id - The document ID of the service.
+         * @param {object} service - The service data object from Firestore.
+         * @returns {HTMLElement} The created card element.
+         */
+        function createServiceCard(id, service) {
+            const card = document.createElement('div');
+            card.className = 'bg-white p-5 rounded-xl shadow-sm border border-gray-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:shadow-md transition-shadow duration-200';
+            
+            const cardContent = `
+                <div class="flex-grow">
+                    <h3 class="text-lg font-bold text-gray-900">${service.serviceName}</h3>
+                    <p class="text-sm text-gray-500 mt-1">${service.description}</p>
+                    <div class="text-xs text-gray-400 mt-2 font-mono">Provider: ${service.providerId.substring(0, 8)}...</div>
+                </div>
+                <div class="text-center md:text-right w-full md:w-auto mt-4 md:mt-0">
+                    <p class="text-xl font-bold text-indigo-600">₹${service.price}</p>
+                    <p class="text-sm text-gray-500">${service.location}</p>
+                    <button 
+                        class="mt-2 w-full md:w-auto bg-indigo-100 text-indigo-700 font-semibold py-2 px-4 rounded-lg hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200 book-now-btn"
+                        data-id="${id}"
+                        data-name="${service.serviceName}"
+                        data-price="${service.price}"
+                        data-provider="${service.providerId}"
+                    >
+                        Book Now
+                    </button>
+                </div>
+            `;
+            card.innerHTML = cardContent;
+            return card;
+        }
+        
+        /**
+         * Shows the booking modal with details of the selected service.
+         * @param {string} name - Service name.
+         * @param {number} price - Service price.
+         */
+        function showBookingModal(name, price) {
+            const commission = price * 0.10; // 10% commission
+            document.getElementById('modalServiceName').textContent = name;
+            document.getElementById('modalServiceCost').textContent = `₹${price.toFixed(2)}`;
+            document.getElementById('modalCommission').textContent = `₹${commission.toFixed(2)}`;
+            bookingModal.classList.remove('hidden');
+            setTimeout(() => bookingModal.classList.add('modal-enter-active'), 10);
+        }
+
+        /**
+         * Hides the booking modal.
+         */
+        function hideBookingModal() {
+            bookingModal.classList.remove('modal-enter-active');
+            bookingModal.classList.add('modal-leave-active');
+            setTimeout(() => {
+                bookingModal.classList.add('hidden');
+                bookingModal.classList.remove('modal-leave-active');
+            }, 200);
+        }
+        
+        /**
+         * Shows a toast notification message.
+         * @param {string} message - The message to display.
+         */
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-10');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-10');
+            }, 3000);
+        }
+
+
+        // --- EVENT LISTENERS ---
+        addServiceForm.addEventListener('submit', handleServiceSubmit);
+        
+        // Event delegation for "Book Now" buttons
+        serviceList.addEventListener('click', (e) => {
+            if (e.target && e.target.classList.contains('book-now-btn')) {
+                const button = e.target;
+                const { name, price, provider } = button.dataset;
+
+                if (provider === userId) {
+                    alert("You cannot book your own service.");
+                    return;
+                }
+                
+                showBookingModal(name, parseFloat(price));
+            }
+        });
+
+        closeModal.addEventListener('click', hideBookingModal);
+        
+        // Close modal on escape key
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !bookingModal.classList.contains('hidden')) {
+                hideBookingModal();
+            }
+        });
+
+    </script>
+</body>
+</html>
